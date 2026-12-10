@@ -1,0 +1,8 @@
+dependencies:
+  esphome/libsodium: 1.10021.12
+description: noise-c
+repository: git://github.com/esphome-libs/noise-c.git
+repository_info:
+  commit_sha: 62c2fdca7a874ea898761147bb062ca1cde9f36d
+  path: .
+version: 0.1.31

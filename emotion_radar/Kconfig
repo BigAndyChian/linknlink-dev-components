@@ -1,0 +1,64 @@
+menu "eMotion radar"
+
+config EMOTION_RADAR_UART
+    int "Radar UART number"
+    default 2
+    range 0 2
+
+config EMOTION_RADAR_BAUD
+    int "Radar baud rate"
+    default 115200
+
+config EMOTION_RADAR_TASK_STACK_SIZE
+    int "Radar task stack size"
+    default 4096
+    range 3072 8192
+
+config EMOTION_RADAR_AUTO_UPGRADE
+    bool "Automatically upgrade radar to the embedded firmware"
+    default y
+    depends on EMOTION_RADAR_EMBEDDED_FIRMWARE
+    help
+        Query the radar firmware at startup and automatically enter its
+        bootloader when the installed image differs from the embedded image.
+        Cross-project updates and downgrades are allowed. A radar that is
+        already requesting XMODEM is recovered with the embedded image even
+        when the application version cannot be queried.
+
+config EMOTION_RADAR_FIRMWARE_PROJECT
+    int "Embedded radar firmware project number"
+    default 6
+    range 0 255
+
+config EMOTION_RADAR_FIRMWARE_MAJOR
+    int "Embedded radar firmware major version"
+    default 3
+    range 0 255
+
+config EMOTION_RADAR_FIRMWARE_MINOR
+    int "Embedded radar firmware minor version"
+    default 18
+    range 0 255
+
+config EMOTION_RADAR_FIRMWARE_PATCH
+    int "Embedded radar firmware patch version"
+    default 3
+    range 0 255
+
+config EMOTION_RADAR_EMBEDDED_FIRMWARE
+    bool "Build the embedded radar firmware image"
+    default y
+    help
+        Include a radar application image in the ESP32 binary.  The source
+        image must be supplied at emotion_radar/firmware/radar.bin
+        and its version must match the four Kconfig version fields.
+
+config EMOTION_RADAR_SPI_POINT_CLOUD
+    bool "Enable SPI point-cloud receiver (0x0A08)"
+    default n
+    help
+        Enable SPI2 Slave reception for raw 0x0A08 point-cloud frames from the
+        60 GHz radar while keeping UART2 active for radar control, config,
+        targets, presence, and XMODEM firmware updates.
+
+endmenu

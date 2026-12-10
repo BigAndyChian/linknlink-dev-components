@@ -1,0 +1,1061 @@
+--- a/main/esphome/core/defines.h
++++ b/main/esphome/core/defines.h
+@@ -1,711 +1,147 @@
+ #pragma once
+-
+-// This file is not used by the runtime, instead, a version is generated during
+-// compilation with only the relevant feature flags for the current build.
+-//
+-// This file is only used by static analyzers and IDEs.
+-
+ #include "esphome/core/macros.h"
+ 
+-// Informative flags
+-#define ESPHOME_BOARD "dummy_board"
+-#define ESPHOME_PROJECT_NAME "dummy project"
+-#define ESPHOME_PROJECT_VERSION "v2"
+-#define ESPHOME_PROJECT_VERSION_30 "v2"
+-#define ESPHOME_VARIANT "ESP32"
+-#define ESPHOME_SNAPSHOT_DIR "."
+-#define ESPHOME_NAME_ADD_MAC_SUFFIX
+-#define ESPHOME_DEBUG_SCHEDULER
+-#define ESPHOME_DEBUG_API
++// ESPHome System & Limits
++#define API_MAX_SEND_QUEUE 16
++#define MAX_API_CONNECTIONS 8
++#define REMOTE_BASE_LISTENER_COUNT 40
++#define REMOTE_BASE_DUMPER_COUNT 10
++#define BLUETOOTH_PROXY_ADVERTISEMENT_BATCH_SIZE 16
++#define BLUETOOTH_PROXY_MAX_CONNECTIONS 3
++#define CONTROLLER_REGISTRY_MAX 4
++#define ESPHOME_BOARD "lnl_Bridge"
++#ifndef ESPHOME_PROJECT_NAME
++#define ESPHOME_PROJECT_NAME "Linknlink.lnl_Bridge"
++#endif
++#ifndef ESPHOME_PROJECT_VERSION
++#define ESPHOME_PROJECT_VERSION "lnl_Bridge-2026.10.27.1909"
++#endif
++#ifndef ESPHOME_PROJECT_VERSION_30
++#define ESPHOME_PROJECT_VERSION_30 "lnl_Bridge-2026.10.27.1909"
++#endif
++#define ESPHOME_COMPONENT_COUNT 64
+ 
+-// Threading model for static analysis. Match what the real codegen picks per
+-// platform (see esphome/components/<platform>/__init__.py ThreadModel.*):
+-//   USE_ESP8266 / USE_RP2 / USE_NRF52 → SINGLE
+-//   USE_BK72XX (ARMv5TE, no LDREX/STREX) → MULTI_NO_ATOMICS
+-//   everything else (ESP32, host, RTL87XX, LN882X) → MULTI_ATOMICS
+-// Without this the clang-tidy envs end up with USE_<single-threaded platform>
+-// + MULTI_ATOMICS simultaneously, a combination that can never occur in a
+-// real build.
+-#if defined(USE_ESP8266) || defined(USE_RP2) || defined(USE_NRF52)
+-#define ESPHOME_THREAD_SINGLE
+-#elif defined(USE_BK72XX)
+-#define ESPHOME_THREAD_MULTI_NO_ATOMICS
+-#else
++// Entity Counts
++#define ESPHOME_DEVICE_COUNT 80
++#define ESPHOME_ENTITY_BINARY_SENSOR_COUNT 400
++#define ESPHOME_ENTITY_BUTTON_COUNT 300
++#define ESPHOME_ENTITY_CLIMATE_COUNT 20
++#define ESPHOME_ENTITY_EVENT_COUNT 200
++#define ESPHOME_ENTITY_COVER_COUNT 60
++#define ESPHOME_ENTITY_LIGHT_COUNT 120
++#define ESPHOME_ENTITY_NUMBER_COUNT 150
++#define ESPHOME_ENTITY_SELECT_COUNT 10
++#define ESPHOME_ENTITY_SENSOR_COUNT 500
++#define ESPHOME_ENTITY_SWITCH_COUNT 160
++#define ESPHOME_ENTITY_TEXT_COUNT 50
++#define ESPHOME_ENTITY_TEXT_SENSOR_COUNT 100
++#define ESPHOME_ENTITY_UPDATE_COUNT 5
++#define WEB_SERVER_DEFAULT_HEADERS_COUNT 10
++
++#define ESPHOME_ESP32_BLE_BLE_STATUS_EVENT_HANDLER_COUNT 2
++#define ESPHOME_ESP32_BLE_GAP_EVENT_HANDLER_COUNT 1
++#define ESPHOME_ESP32_BLE_GAP_SCAN_EVENT_HANDLER_COUNT 1
++#define ESPHOME_ESP32_BLE_GATTC_EVENT_HANDLER_COUNT 1
++#define ESPHOME_ESP32_BLE_GATTS_EVENT_HANDLER_COUNT 1
++#define ESPHOME_ESP32_BLE_TRACKER_CLIENT_COUNT 3
++#define ESPHOME_ESP32_BLE_TRACKER_LISTENER_COUNT 1
++#define ESPHOME_LOG_MAX_LISTENERS 1
++#define ESPHOME_LOOP_TASK_STACK_SIZE 8192
+ #define ESPHOME_THREAD_MULTI_ATOMICS
+-#endif
++#define ESPHOME_VARIANT "ESP32-S3"
++#define ESPHOME_WIFI_CONNECT_STATE_LISTENERS 2
++#define ESPHOME_WIFI_IP_STATE_LISTENERS 1
++#define MDNS_SERVICE_COUNT 2
+ 
+-// logger
+-#define ESPHOME_LOG_LEVEL ESPHOME_LOG_LEVEL_VERY_VERBOSE
+-#define ESPHOME_LOGGER_TX_BUFFER_SIZE 512
+-#define USE_LOG_LISTENERS
+-#define ESPHOME_LOG_MAX_LISTENERS 8
++#undef  ESPHOME_LOG_LEVEL
++#define ESPHOME_LOG_LEVEL ESPHOME_LOG_LEVEL_DEBUG
++#define ESPHOME_LOGGER_TX_BUFFER_SIZE 1024
+ 
+-// Feature flags
+-#define USE_ALARM_CONTROL_PANEL
+-#define USE_AREAS
+-#define USE_BINARY_SENSOR
+-#define USE_BINARY_SENSOR_CLICK_TRIGGER
+-#define USE_BINARY_SENSOR_FILTER
+-#define USE_BINARY_SENSOR_MULTI_CLICK_TRIGGER
+-#define USE_BLE_DEVICE_IRK
+-#define USE_BUTTON
+-#define USE_CAMERA
++// Features & Components
++#define USE_API
++// #define USE_API_NOISE
++// #define USE_API_NOISE_PSK_FROM_YAML
++#define USE_API_PLAINTEXT
++#define USE_BLUETOOTH_PROXY
++#define USE_BLUETOOTH_PROXY_CONNECTIONS
++#define USE_BLE_GATT_CLIENT
++#define ESPHOME_BLE_GATT_CLIENT_COUNT 3
++#define USE_CAPTIVE_PORTAL
++#define USE_CAPTIVE_PORTAL_GZIP
++
+ #define USE_CLIMATE
+-#define USE_CLIMATE_VISUAL_OVERRIDES
+ #define USE_CONTROLLER_REGISTRY
+-#define USE_COVER
+-#define USE_DATETIME
+-#define USE_DATETIME_DATE
+-#define USE_DATETIME_DATETIME
+-#define USE_DATETIME_TIME
+-#define USE_DEBUG
+-#define USE_DEEP_SLEEP
+-#define USE_DEEP_SLEEP_ON_WAKE
+-#define USE_DEVICES
+-#define USE_DISPLAY
+ #define USE_ENTITY_DEVICE_CLASS
+ #define USE_ENTITY_ICON
+ #define USE_ENTITY_UNIT_OF_MEASUREMENT
+-#define USE_ESP32_BLE_PSRAM
+-#define USE_ESP32_CAMERA_JPEG_CONVERSION
+-#define USE_ESP32_HOSTED
+-#define USE_ESP32_HOSTED_HTTP_UPDATE
+-#define USE_ESP_NOW_HOSTED
+-#define USE_EVENT
+-#define USE_FAN
+-#define USE_GPIO_BINARY_SENSOR_INTERRUPT
+-#define USE_GPIO_SWITCH_INTERLOCK
+-#define USE_GRAPH
+-#define USE_GRAPHICAL_DISPLAY_MENU
+-#define USE_HOERMANN_HCP_IDENTITY
+-#define USE_HOMEASSISTANT_TIME
+-#define USE_HOMEASSISTANT_TIMEZONE
+-#define USE_HTTP_REQUEST_OTA_WATCHDOG_TIMEOUT 8000  // NOLINT
+-#define USE_I2S_AUDIO_SPDIF_MODE
+-#define USE_IMAGE
+-#define USE_IMPROV_BLE_STATE_CALLBACK
+-#define USE_INFRARED
+-#define USE_IR_RF
+-#define USE_IR_RF_TRANSMIT_COMPLETE
++#define USE_ESP32_BLE
++#define USE_ESP32_BLE_SERVER
++#define USE_ESP32_BLE_ADVERTISING
++#define USE_ESP32_BLE_CLIENT
++#define USE_ESP32_BLE_TRACKER
++#define USE_ESP32_BLE_UUID
++#define USE_BLE_SCANNER_STATE_CALLBACK
++#define USE_ESP32_BLE_MAX_CONNECTIONS 3
++#define USE_ESP32_BLE_SOFTWARE_COEXISTENCE
++#define USE_IMPROV_BLE
++#define USE_ESP32_INTERNAL_GPIO
++#define USE_ESPHOME_TASK_LOG_BUFFER
++#define ESPHOME_TASK_LOG_BUFFER_SIZE 2048
++#define USE_ESP_IDF_VERSION_CODE VERSION_CODE(5, 5, 3)
+ #define USE_JSON
+ #define USE_JSON_ARENA
+-#define USE_RADIO_FREQUENCY
+-#define USE_LIGHT
+-#define USE_LIGHT_FLASH_TRANSITION_LENGTH
+-#define USE_LIGHT_GAMMA_LUT
+-#define USE_LIGHT_RESUME_EFFECT
+-#define USE_LIGHT_TRANSITION_PUBLISH_INTERVAL
+-#define USE_LOCK
+ #define USE_LOGGER
+-#define USE_LOGGER_LEVEL_LISTENERS
+-#define USE_LOGGER_RUNTIME_TAG_LEVELS
+-#define USE_LVGL
+-#define USE_LVGL_ANIMATION
+-#define USE_LVGL_ANIMIMG
+-#define USE_LVGL_ARC
+-#define USE_LVGL_BINARY_SENSOR
+-#define USE_LVGL_BUTTON
+-#define USE_LVGL_BUTTONMATRIX
+-#define USE_LVGL_CANVAS
+-#define USE_LVGL_CHART
+-#define USE_LVGL_CHECKBOX
+-#define USE_LVGL_DROPDOWN
+-#define USE_LVGL_FONT
+-#define USE_LVGL_GRADIENT
+-#define USE_LVGL_IMAGE
+-#define USE_LVGL_IMAGEBUTTON
+-#define USE_LVGL_KEY_LISTENER
+-#define USE_LVGL_KEYBOARD
+-#define USE_LVGL_LABEL
+-#define USE_LVGL_LINE
+-#define USE_LVGL_LIST
+-#define USE_LVGL_MENU
+-#define USE_LVGL_METER
+-#define USE_LVGL_MSGBOX
+-#define USE_LVGL_ROLLER
+-#define USE_LVGL_ROTARY_ENCODER
+-#define USE_LVGL_SCALE
+-#define USE_LVGL_SLIDER
+-#define USE_LVGL_SPAN
+-#define USE_LVGL_SPINBOX
+-#define USE_LVGL_SPINNER
+-#define USE_LVGL_SWITCH
+-#define USE_LVGL_TABLE
+-#define USE_LVGL_TABVIEW
+-#define USE_LVGL_TEXTAREA
+-#define USE_LVGL_TILEVIEW
+-#define USE_LVGL_TOUCHSCREEN
++#define USE_LOGGER_UART_SELECTION_USB_SERIAL_JTAG
++// #define USE_LOGGER_USB_CDC
++#define USE_LOGGER_USB_SERIAL_JTAG
++#define USE_LOG_LISTENERS
++#define USE_MD5
+ #define USE_MDNS
+-#define USE_MDNS_STORE_SERVICES
+-#define MDNS_SERVICE_COUNT 3
+-#define USE_MDNS_DYNAMIC_TXT
+-#define MDNS_DYNAMIC_TXT_COUNT 2
+-#define MICRONOVA_LISTENER_COUNT 1
+-#define USE_MICRONOVA_WRITER
+-#define MK2PVROUTER_LISTENER_COUNT 1
+-#define NFC_TAG_LISTENER_COUNT 1
+-#define PN532_BINARY_SENSOR_COUNT 1
+-#define PN532_ON_TAG_REMOVED_TRIGGER_COUNT 1
+-#define PN532_ON_TAG_TRIGGER_COUNT 1
+-#define PN71XX_ON_TAG_REMOVED_TRIGGER_COUNT 1
+-#define PN71XX_ON_TAG_TRIGGER_COUNT 1
+-#define REMOTE_BASE_DUMPER_COUNT 1
+-#define REMOTE_BASE_LISTENER_COUNT 1
+-#define USE_REMOTE_PROTOCOL_ABBWELCOME
+-#define USE_REMOTE_PROTOCOL_AEHA
+-#define USE_REMOTE_PROTOCOL_BEO4
+-#define USE_REMOTE_PROTOCOL_BRENNENSTUHL
+-#define USE_REMOTE_PROTOCOL_BYRONSX
+-#define USE_REMOTE_PROTOCOL_CANALSAT
+-#define USE_REMOTE_PROTOCOL_COOLIX
+-#define USE_REMOTE_PROTOCOL_DISH
+-#define USE_REMOTE_PROTOCOL_DOOYA
+-#define USE_REMOTE_PROTOCOL_DRAYTON
+-#define USE_REMOTE_PROTOCOL_DYSON
+-#define USE_REMOTE_PROTOCOL_GOBOX
+-#define USE_REMOTE_PROTOCOL_HAIER
+-#define USE_REMOTE_PROTOCOL_JVC
+-#define USE_REMOTE_PROTOCOL_KEELOQ
+-#define USE_REMOTE_PROTOCOL_LG
+-#define USE_REMOTE_PROTOCOL_MAGIQUEST
+-#define USE_REMOTE_PROTOCOL_MIDEA
+-#define USE_REMOTE_PROTOCOL_MIRAGE
+-#define USE_REMOTE_PROTOCOL_NEC
+-#define USE_REMOTE_PROTOCOL_NEXA
+-#define USE_REMOTE_PROTOCOL_PANASONIC
+-#define USE_REMOTE_PROTOCOL_PIONEER
+-#define USE_REMOTE_PROTOCOL_PRONTO
+-#define USE_REMOTE_PROTOCOL_RAW
+-#define USE_REMOTE_PROTOCOL_RC5
+-#define USE_REMOTE_PROTOCOL_RC6
+-#define USE_REMOTE_PROTOCOL_RC_SWITCH
+-#define USE_REMOTE_PROTOCOL_ROOMBA
+-#define USE_REMOTE_PROTOCOL_SAMSUNG
+-#define USE_REMOTE_PROTOCOL_SAMSUNG36
+-#define USE_REMOTE_PROTOCOL_SONY
+-#define USE_REMOTE_PROTOCOL_SYMPHONY
+-#define USE_REMOTE_PROTOCOL_TOSHIBA_AC
+-#define USE_REMOTE_PROTOCOL_TOTO
+-#define SYSTA_BUS_LISTENER_COUNT 1
+-#define SERIAL_PROXY_COUNT 2
+-#define SNTP_SERVER_COUNT 3
+-#define USE_MEDIA_PLAYER
+-#define USE_MEDIA_SOURCE
++#define USE_NATIVE_64BIT_TIME
+ #define USE_NETWORK
+-#define USE_NETWORK_DEFAULT_ROUTE
+-#define USE_NETWORK_PRIMARY_INTERFACE_WIFI
+-#define USE_NEXTION_COMMAND_SPACING
+-#define USE_NEXTION_CONF_START_UP_PAGE
+-#define USE_NEXTION_CONFIG_EXIT_REPARSE_ON_START
+-#define USE_NEXTION_CONFIG_SKIP_CONNECTION_HANDSHAKE
+-#define USE_NEXTION_MAX_COMMANDS_PER_LOOP
+-#define USE_NEXTION_MAX_QUEUE_SIZE
+-#define USE_NEXTION_TFT_UPLOAD
+-#define USE_NEXTION_TRIGGER_CUSTOM_BINARY_SENSOR
+-#define USE_NEXTION_TRIGGER_CUSTOM_SENSOR
+-#define USE_NEXTION_TRIGGER_CUSTOM_SWITCH
+-#define USE_NEXTION_TRIGGER_CUSTOM_TEXT_SENSOR
+-#define USE_NEXTION_WAVEFORM
+-#define USE_NUMBER
+-#define USE_OTA_STATE_LISTENER
+-#define USE_OUTPUT
+-#define USE_OUTPUT_FLOAT_POWER_SCALING
+-#define USE_POWER_SUPPLY
+-// Only defined by key-lookup preference backends; the slot-based platforms
+-// (esp8266, rp2040) never set it in generated builds, and their preferences
+-// managers do not provide load_from_key(), so the PreferencesKeyLookupContract
+-// assert would fail their clang-tidy environments. Written as a deny-list so
+-// the no-platform analysis configuration (whose Preferences stub provides
+-// load_from_key()) keeps covering the key-lookup code paths, and so a future
+-// slot-based platform fails the assert loudly instead of silently losing
+-// analysis coverage.
+-#if !defined(USE_ESP8266) && !defined(USE_RP2)
+-#define USE_PREFERENCE_KEY_LOOKUP
+-#endif
+-#define USE_PROVISIONING
+-#define USE_QR_CODE
+-#define USE_SAFE_MODE_BOOT_IS_GOOD_ON_SHUTDOWN
+-#define USE_SAFE_MODE_CALLBACK
+-#define ESPHOME_SAFE_MODE_CALLBACK_COUNT 1
++#define USE_NETWORK_IPV6 false
++#define USE_OTA
++#define USE_OTA_PASSWORD
++#define USE_OTA_STATE_CALLBACK
++#define USE_OTA_VERSION 2
++#define USE_BINARY_SENSOR
++#define USE_COVER
++#define USE_LIGHT
+ #define USE_SELECT
+-#define USE_SENSOR
+-#define USE_SENSOR_FILTER
+-#define USE_SERIAL_PROXY
+-#define USE_SERIAL_PROXY_TAP
+-#define USE_SETUP_PRIORITY_OVERRIDE
+-#define USE_STATUS_LED
+-#define USE_STATUS_SENSOR
+ #define USE_SWITCH
++#define USE_SENSOR
+ #define USE_TEXT
++#define USE_NUMBER
++#define USE_BUTTON
++#define USE_EVENT
++#define USE_INFRARED
++#define USE_IR_RF
++#define ESPHOME_ENTITY_INFRARED_COUNT 4
++#define USE_RADIO_FREQUENCY
++#define ESPHOME_ENTITY_RADIO_FREQUENCY_COUNT 2
++#define USE_DEVICES
++#define USE_SOCKET_IMPL_BSD_SOCKETS
++#define USE_SOCKET_SELECT_SUPPORT
+ #define USE_TEXT_SENSOR
+-#define USE_TEXT_SENSOR_FILTER
+-#define USE_TIME
+-#define USE_TIME_TRIGGERS
+-#define USE_TOUCHSCREEN
+-#define USE_UART_DEBUGGER
+-#define USE_UART_WAKE_LOOP_ON_RX
+ #define USE_UPDATE
+-#define USE_UPTIME_TIMESTAMP
+-#define USE_VALVE
+-#define USE_WATER_HEATER
+-#define USE_WATER_HEATER_VISUAL_OVERRIDES
+-#define USE_ZWAVE_PROXY
++#define USE_WAKE_LOOP_THREADSAFE
++#define USE_WEBSERVER
++#define USE_WEBSERVER_OTA
++#define USE_WEBSERVER_PORT 80
++#define USE_WEBSERVER_PRIVATE_NETWORK_ACCESS
++#define USE_WEBSERVER_VERSION 2
++#define USE_WEBSERVER_GZIP
+ 
+-// Feature flags which do not work for zephyr
+-#ifndef USE_ZEPHYR
+-#define AUDIO_FILE_MAX_FILES 4
+-#define USE_AUDIO_DAC
+-#define USE_AUDIO_FLAC_SUPPORT
+-#define USE_AUDIO_HTTP_CA_CERTIFICATE
+-#define USE_AUDIO_MP3_SUPPORT
+-#define USE_AUDIO_OPUS_SUPPORT
+-#define USE_AUDIO_WAV_SUPPORT
+-#define USE_API
+-#define USE_API_CLIENT_CONNECTED_TRIGGER
+-#define USE_API_CLIENT_DISCONNECTED_TRIGGER
+-#define USE_API_HOMEASSISTANT_ACTION_RESPONSES
+-#define USE_API_HOMEASSISTANT_ACTION_RESPONSES_JSON
+-#define USE_API_HOMEASSISTANT_SERVICES
+-#define USE_API_HOMEASSISTANT_STATES
+-#define USE_API_NOISE
+-#define USE_API_OUTGOING_CONNECTION
+-#define API_OUTGOING_CONNECTION_PORT 6054
+-#define API_OUTGOING_CONNECTION_DELAY 60000
+-#define USE_API_VARINT64
+-#define USE_API_WIZARD
+-#define USE_API_WIZARD_INPUTS
+-#define USE_API_WIZARD_LINKED_INPUTS
+-#define USE_API_WIZARD_MULTIPLE_INPUTS
+-#define USE_API_WIZARD_STANDALONE_INPUTS
+-#define USE_API_PLAINTEXT
+-#define USE_API_USER_DEFINED_ACTIONS
+-#define USE_API_CUSTOM_SERVICES
+-#define USE_API_USER_DEFINED_ACTION_METADATA
+-#define USE_API_USER_DEFINED_ACTION_RESPONSES
+-#define USE_API_USER_DEFINED_ACTION_RESPONSES_JSON
+-#define API_MAX_SEND_QUEUE 8
+-#define API_USER_ACTION_STRINGS_SCRATCH_SIZE 64
+-#define API_WIZARD_DATA_SIZE 1
+-#define API_WIZARD_INPUT_COUNT 1
+-#define MAX_API_CONNECTIONS 6
+-// The Improv library is not in the Zephyr tidy environment
++#define USE_WEBSERVER_LOCAL
+ #define USE_IMPROV_SERIAL
+-#define USE_IMPROV_NEXT_URL
+-#define USE_MD5
+-#define USE_NOISE
+-#define USE_NOISE_SPARE_EPHEMERAL
+-#define USE_SHA256
+-#ifndef USE_RP2  // no MQTT backend or esp_wireguard library on RP2
+-#define USE_MQTT
+-#define USE_MQTT_COVER_JSON
+-#define USE_WIREGUARD
+-#endif
+-#define USE_RTTTL_FINISHED_PLAYBACK_CALLBACK
+-#define USE_RUNTIME_IMAGE_BMP
+-#define USE_RUNTIME_IMAGE_JPEG
+-#define USE_RUNTIME_IMAGE_PNG
+-#define USE_RUNTIME_IMAGE_QOI
+-#define USE_RUNTIME_STATS
+-#define USE_OTA
+-#define USE_OTA_DEFLATE
+-#define USE_OTA_ENCRYPTION
+-#define USE_OTA_ENCRYPTION_PROVISIONED
+-#define USE_OTA_ENCRYPTION_REQUIRED
+-#define USE_OTA_PASSWORD
+-#define USE_OTA_VERSION 2
+-#define USE_TIME_TIMEZONE
+-#define USE_WIFI
++#define USE_WIFI
++#define USE_WIFI_CONNECT_STATE_LISTENERS
++#define USE_WIFI_FAST_CONNECT
++#define USE_WIFI_IP_STATE_LISTENERS
+ #define USE_WIFI_AP
+-#define USE_WIFI_MANUAL_IP
+-#endif
+-
+-// Arduino-specific feature flags
+-#ifdef USE_ARDUINO
+-#define USE_PROMETHEUS
+-#define USE_WIFI_WPA2_EAP
+-// Kept in the Arduino block so clang-tidy sees both scan storage paths
+-#define USE_WIFI_MULTI_SSID
+-#endif
+-
+-// Platforms with native 64-bit time sources (no rollover tracking needed)
+-#if defined(USE_ESP32) || defined(USE_HOST) || defined(USE_ZEPHYR) || defined(USE_RP2)
+-#define USE_NATIVE_64BIT_TIME
+-#endif
+-
+-// bluetooth_proxy runs on any platform with a BLE hub (advertisement-only off
+-// esp32). Declared here per analysis ENVIRONMENT, not per hub platform —
+-// USE_LIBRETINY also covers chips with no hub, e.g. rtl87xx (the authoritative
+-// gate is _HUB_PLATFORMS in bluetooth_proxy/__init__.py) — so the neutral
+-// declarations in bluetooth_proxy.h are parsed under LibreTiny static analysis
+-// (the header is included by api_connection.cpp, which the tidy filter selects;
+-// the proxy's own .cpp is not a selected translation unit). Not declared for
+-// platforms whose API/network types the proxy header cannot assume.
+-#if defined(USE_ESP32) || defined(USE_LIBRETINY) || defined(USE_RP2)
+-#define USE_BLUETOOTH_PROXY
+-// Mirror the codegen values per platform: _to_code_esp32() emits the connection
+-// count (default 3) and the scanner-state push slot, _to_code_ble_hub() emits
+-// the slot count (3 on rp2, 0 on advertisement-only hubs) — so static analysis
+-// checks the same instantiations a real build produces.
+-#ifdef USE_ESP32
+-#define USE_BLE_SCANNER_STATE_CALLBACK
+-#define BLUETOOTH_PROXY_MAX_CONNECTIONS 3
+-#define USE_BLUETOOTH_PROXY_CONNECTIONS
+-#elif defined(USE_RP2)
+-#define BLUETOOTH_PROXY_MAX_CONNECTIONS 3
+-#define USE_BLUETOOTH_PROXY_CONNECTIONS
+-#else
+-#define BLUETOOTH_PROXY_MAX_CONNECTIONS 0
+-#endif
+-// Defined here so static analysis parses the slot and its call site.
+-#define USE_BLUETOOTH_PROXY_ADVERTISEMENT_FILTER
+-#define BLUETOOTH_PROXY_ADVERTISEMENT_BATCH_SIZE 16
+-#endif
+-
+-// ESP32-specific feature flags
+-#ifdef USE_ESP32
+-#define USE_ESP32_CRASH_HANDLER
+-#define USE_ESP32_VASPRINTF_STUB
+-#define USE_ESP32_INTERNAL_GPIO
+-#define USE_MQTT_IDF_ENQUEUE
+-#define USE_ESPHOME_TASK_LOG_BUFFER
+-#define ESPHOME_TASK_LOG_BUFFER_SIZE 768
+-#define USE_OTA_ROLLBACK
+-#define USE_OTA_SIGNED_VERIFICATION
+-#define USE_OTA_SIGNED_VERIFICATION_MULTI_KEY
+-// Stub values for tooling; a real build's codegen emits these from verification_keys.
+-#define OTA_TRUSTED_KEY_COUNT 1
+-#define OTA_TRUSTED_KEY_DIGESTS \
+-  { \
+-    { 0 } \
+-  }
+-#define USE_OTA_DOWNGRADE_PROTECTION
+-#define USE_ESP32_MIN_CHIP_REVISION_SET
+-#define USE_ESP32_RTC_PREFERENCES
+-#define USE_ESP32_SRAM1_AS_IRAM
+-#define USE_ESPNOW
+-#define USE_ESPNOW_MAX_PAYLOAD_SIZE 1470
+-
+-#define USE_CAPTIVE_PORTAL
+-#define USE_WIFI_SCAN_RESULTS_LOCK
+-#define USE_ESP32_BLE
+-#define USE_ESP32_BLE_MAX_CONNECTIONS 3
+-#define USE_ESP32_BLE_CLIENT
+-#define USE_ESP32_BLE_DEVICE
+-#define USE_ESP32_BLE_SERVER
+-#define USE_ESP32_BLE_UUID
+-#define USE_ESP32_BLE_ADVERTISING
+-#define USE_ESP32_BLE_SERVER_SET_VALUE_ACTION
+-#define USE_ESP32_BLE_SERVER_DESCRIPTOR_SET_VALUE_ACTION
+-#define USE_ESP32_BLE_SERVER_NOTIFY_ACTION
+-#define USE_ESP32_BLE_SERVER_CHARACTERISTIC_ON_WRITE
+-#define USE_ESP32_BLE_SERVER_DESCRIPTOR_ON_WRITE
+-#define USE_ESP32_BLE_SERVER_ON_CONNECT
+-#define USE_ESP32_BLE_SERVER_ON_DISCONNECT
+-#define USE_ESP32_BLE_TRACKER
+-#define USE_ESP32_BLE_TRACKER_DIRECT_CONN_GUARD
+-#define USE_BLE_GATT_CLIENT
+-#define ESPHOME_BLE_GATT_CLIENT_COUNT 1
+-#define ESPHOME_ESP32_BLE_TRACKER_LISTENER_COUNT 1
+-#define ESPHOME_ESP32_BLE_TRACKER_CLIENT_COUNT 1
+-#define ESPHOME_BLE_DEVICE_BASE_LISTENER_COUNT 1
+-#define ESPHOME_ESP32_BLE_GAP_EVENT_HANDLER_COUNT 2
+-#define ESPHOME_ESP32_BLE_GAP_SCAN_EVENT_HANDLER_COUNT 1
+-#define ESPHOME_ESP32_BLE_GATTC_EVENT_HANDLER_COUNT 1
+-#define ESPHOME_ESP32_BLE_GATTS_EVENT_HANDLER_COUNT 1
+-#define ESPHOME_ESP32_BLE_BLE_STATUS_EVENT_HANDLER_COUNT 2
+-#define ESPHOME_ESP32_BLE_EXTENDED_AUTH_PARAMS
+-#define ESPHOME_LOOP_TASK_STACK_SIZE 8192
+-#define ESPHOME_SUSPEND_LOOP
+-#define USE_ESP32_CAMERA_JPEG_ENCODER
+-#define USE_HTTP_REQUEST_RESPONSE
+-#define USE_I2C
+-#define USE_IMPROV_BLE
+ #define USE_MICROPHONE
+-#define USE_PSRAM
+-#define USE_SENDSPIN
+-#define USE_SENDSPIN_ARTWORK
+-#define USE_SENDSPIN_CONTROLLER
+-#define USE_SENDSPIN_METADATA
+-#define USE_SENDSPIN_PLAYER
+-#define USE_SENDSPIN_SWITCH
+-#define USE_SENDSPIN_VISUALIZER
+-#define USE_SENDSPIN_PORT 8928  // NOLINT
+-#define USE_SOCKET_IMPL_BSD_SOCKETS
+-#define USE_SOCKET_IPV4_ALLOW
+-#define USE_SOCKET_IPV4_RESOLVE
+-#define USE_SOCKET_TCP_CLIENT_LINK
+-#define USE_SOCKET_TCP_LISTENER
+-#define USE_LWIP_FAST_SELECT
+-
+-#define USE_SPEAKER
+-#define USE_SPEAKER_MEDIA_PLAYER_ON_OFF
+-#define USE_SPI
+-#define USE_SPI_PSRAM_DMA
+ #define USE_VOICE_ASSISTANT
+-#define USE_WEBSERVER
+-#define USE_WEBSERVER_AUTH
+-#define USE_WEBSERVER_AUTH_DIGEST
+-#define USE_WEBSERVER_OTA
+-#define USE_WEBSERVER_PORT 80  // NOLINT
+-#define USE_WEBSERVER_GZIP
+-#define USE_WEBSERVER_SORTING
+-#define USE_WEBSERVER_ALLOWED_ORIGINS
+-#define WEB_SERVER_DEFAULT_HEADERS_COUNT 1
+-#define USE_CAPTIVE_PORTAL_GZIP
+-#define USE_WIFI_11KV_SUPPORT
+-#define USE_WIFI_FAST_CONNECT
+-#define USE_WIFI_FAST_CONNECT_IN_FLASH
+-#define USE_WIFI_PHY_MODE
+-#define USE_WIFI_IP_STATE_LISTENERS
+-#define USE_WIFI_SCAN_RESULTS_LISTENERS
+-#define USE_WIFI_CONNECT_STATE_LISTENERS
+-#define USE_WIFI_POWER_SAVE_LISTENERS
+-#define USE_WIFI_CONNECT_TRIGGER
+-#define USE_WIFI_DISCONNECT_TRIGGER
+-#define ESPHOME_WIFI_IP_STATE_LISTENERS 2
+-#define ESPHOME_WIFI_SCAN_RESULTS_LISTENERS 2
+-#define ESPHOME_WIFI_CONNECT_STATE_LISTENERS 2
+-#define ESPHOME_WIFI_POWER_SAVE_LISTENERS 2
+-#define USE_WIFI_RUNTIME_POWER_SAVE
+-#define USE_WIFI_RUNTIME_ROAMING_SUPPRESSION
+-#define USB_HOST_MAX_REQUESTS 16
+-#define USB_HOST_MAX_PACKET_SIZE 64
+-#define USB_UART_OUTPUT_CHUNK_COUNT 5
+-#define USE_USB_UART_CH34X
+-#define USE_USB_UART_CP210X
+-#define USE_USB_UART_FT23XX
+-#define USE_USB_UART_PL2303
+-// USB identity on serial proxy ports needs the usb_host stack
+-#if defined(USE_ESP32_VARIANT_ESP32P4) || defined(USE_ESP32_VARIANT_ESP32S2) || defined(USE_ESP32_VARIANT_ESP32S3) || \
+-    defined(USE_ESP32_VARIANT_ESP32S31) || defined(USE_ESP32_VARIANT_ESP32H4)
+-#define USE_SERIAL_PROXY_USB_IDENTITY
+-#endif
+-
+-#ifdef USE_ARDUINO
+-#define USE_ARDUINO_VERSION_CODE VERSION_CODE(3, 3, 7)
+-#define USE_ETHERNET
+-#define USE_ETHERNET_LAN8720
+-#define USE_ETHERNET_RTL8201
+-#define USE_ETHERNET_DP83848
+-#define USE_ETHERNET_IP101
+-#define USE_ETHERNET_JL1101
+-#define USE_ETHERNET_KSZ8081
+-#define USE_ETHERNET_LAN8670
+-#define USE_ETHERNET_GENERIC
+-#define USE_ETHERNET_YT8531
+-#define USE_ETHERNET_SPI
+-#define USE_ETHERNET_SPI_POLLING_SUPPORT
+-#define USE_ETHERNET_OPENETH
+-#define USE_ETHERNET_W5100
+-#define USE_ETHERNET_W5500
+-#define USE_ETHERNET_W6100
+-#define USE_ETHERNET_W6300
+-#define USE_ETHERNET_DM9051
+-#define USE_ETHERNET_CH390
+-#define USE_ETHERNET_KSZ8851SNL
+-#define CONFIG_ETH_SPI_ETHERNET_W5500 1
+-#define CONFIG_ETH_SPI_ETHERNET_DM9051 1
+-#define CONFIG_ETH_SPI_ETHERNET_KSZ8851SNL 1
+-#define CONFIG_ETH_USE_ESP32_EMAC 1
+-#define USE_ETHERNET_MANUAL_IP
+-#define USE_ETHERNET_IP_STATE_LISTENERS
+-#define USE_ETHERNET_CONNECT_TRIGGER
+-#define USE_ETHERNET_DISCONNECT_TRIGGER
+-#define ESPHOME_ETHERNET_IP_STATE_LISTENERS 2
+-#define ESPHOME_ETHERNET_PHY_REGISTER_COUNT 2
+-#endif
+-
+-#ifdef USE_ESP32
+ #define USE_MICRO_WAKE_WORD
+ #define USE_MICRO_WAKE_WORD_VAD
+-#if defined(USE_ESP32_VARIANT_ESP32C6) || defined(USE_ESP32_VARIANT_ESP32H2)
+-#define USE_OPENTHREAD
+-#define USE_ZIGBEE
+-#endif
+-#if defined(USE_ESP32_VARIANT_ESP32) || defined(USE_ESP32_VARIANT_ESP32C3) || defined(USE_ESP32_VARIANT_ESP32C5) || \
+-    defined(USE_ESP32_VARIANT_ESP32C6) || defined(USE_ESP32_VARIANT_ESP32S2) || defined(USE_ESP32_VARIANT_ESP32S3)
+-#define USE_ESPECTRE
+-#endif
+-#ifndef USE_OPENTHREAD
+-#define USE_MDNS_SUPPORTS_ENABLE_DISABLE
+-#endif
+-#endif
++#define USE_OTA_STATE_LISTENER
+ 
+-#if defined(USE_ESP32_VARIANT_ESP32S2)
+-#define USE_LOGGER_USB_CDC
+-#define USE_LOGGER_UART_SELECTION_USB_CDC
+-#elif defined(USE_ESP32_VARIANT_ESP32H21)
+-#define USE_LOGGER_USB_SERIAL_JTAG
+-#elif defined(USE_ESP32_VARIANT_ESP32C3) || defined(USE_ESP32_VARIANT_ESP32C5) || \
+-    defined(USE_ESP32_VARIANT_ESP32C6) || defined(USE_ESP32_VARIANT_ESP32C61) || defined(USE_ESP32_VARIANT_ESP32H2) || \
+-    defined(USE_ESP32_VARIANT_ESP32H21) || defined(USE_ESP32_VARIANT_ESP32H4) || defined(USE_ESP32_VARIANT_ESP32P4) || \
+-    defined(USE_ESP32_VARIANT_ESP32S3) || defined(USE_ESP32_VARIANT_ESP32S31)
+-#define USE_LOGGER_USB_CDC
+-#define USE_LOGGER_UART_SELECTION_USB_CDC
+-#define USE_LOGGER_USB_SERIAL_JTAG
+-#define USE_LOGGER_UART_SELECTION_USB_SERIAL_JTAG
+-#endif
+-#endif
+-
+-// ESP8266-specific feature flags
+-#ifdef USE_ESP8266
+-#define ESPHOME_SUSPEND_LOOP
+-#define USE_ADC_SENSOR_VCC
+-#define USE_ESP8266_CRASH_HANDLER
+-#define USE_ARDUINO_VERSION_CODE VERSION_CODE(3, 1, 2)
+-#define USE_CAPTIVE_PORTAL
+-#define USE_WIFI_SCAN_RESULTS_LOCK
+-#define USE_ESP8266_LOGGER_SERIAL
+-#define USE_ESP8266_LOGGER_SERIAL1
+-#define USE_ESP8266_PREFERENCES_FLASH
+-#define USE_ESP8266_UART_SERIAL
+-#define USE_ESP8266_UART_SERIAL1
+-#define USE_HTTP_REQUEST_ESP8266_HTTPS
+-#define USE_HTTP_REQUEST_RESPONSE
+-#define USE_I2C
+-#define USE_SOCKET_IMPL_LWIP_TCP
+-
+-#define USE_SPI
+-
+-// Dummy firmware payload for shelly_dimmer
+-#define USE_SHD_FIRMWARE_MAJOR_VERSION 56
+-#define USE_SHD_FIRMWARE_MINOR_VERSION 5
+-// clang-format off
+-#define USE_SHD_FIRMWARE_DATA \
+-  {}
+-// clang-format on
+-
+-#define USE_WEBSERVER
+-#define USE_WEBSERVER_AUTH
+-#define USE_WEBSERVER_AUTH_DIGEST
+-#define USE_WEBSERVER_PORT 80  // NOLINT
+-#endif
+-
+-// USE_RP2 is the canonical platform define for the RP2 chip family. The
+-// rp2/__init__.py codegen also defines USE_RP2040 as a back-compat alias
+-// for external custom components that may still test for it.
+-#ifdef USE_RP2
+-#define USE_ARDUINO_VERSION_CODE VERSION_CODE(6, 1, 1)
+-#define USE_RP2_CRASH_HANDLER
+-#define USE_HTTP_REQUEST_RESPONSE
+-#define USE_I2C
+-#define USE_LOGGER_USB_CDC
+-#define USE_SOCKET_IMPL_LWIP_TCP
+-#define USE_RP2040_BLE
+-#define USE_RP2_BLE_TRACKER
+-#define RP2040_BLE_SCAN_LISTENER_COUNT 1
+-#define ESPHOME_BLE_DEVICE_BASE_LISTENER_COUNT 1
+-#define USE_BLE_SCAN_RESPONSE_MERGER
+-#define USE_BLE_GATT_CLIENT
+-#define ESPHOME_BLE_GATT_CLIENT_COUNT 3
+-#define USE_RP2040_VARIANT_RP2040
+-#define USE_SPI
+-#ifndef USE_ETHERNET
+-#define USE_ETHERNET
+-#endif
+-#ifndef USE_ETHERNET_SPI
+-#define USE_ETHERNET_SPI
+-#endif
+-#define USE_ETHERNET_W5500
+-#define USE_WIFI_IP_STATE_LISTENERS
+-#define ESPHOME_WIFI_IP_STATE_LISTENERS 2
+-#define USE_ETHERNET_IP_STATE_LISTENERS
+-#define ESPHOME_ETHERNET_IP_STATE_LISTENERS 2
+-#endif
+-
+-#ifdef USE_LIBRETINY
+-#define USE_BK72XX_BLE
+-#define BK72XX_BLE_SCAN_LISTENER_COUNT 1
+-#define USE_LN882H_BLE
+-#define LN882H_BLE_SCAN_LISTENER_COUNT 1
+-// One tracker arm per build: ln882x gets its real hub; bk72xx also stands in
+-// for hub-less LibreTiny chips (rtl87xx) so bluetooth_proxy.h has a BLEHub
+-// to parse against.
+-#ifdef USE_LN882X
+-#define USE_LN882H_BLE_TRACKER
+-#define USE_WIFI_AP_EXCLUSIVE
+-#else
+-#define USE_BK72XX_BLE_TRACKER
+-#endif
+-#define ESPHOME_BLE_DEVICE_BASE_LISTENER_COUNT 1
+-#define ESPHOME_SUSPEND_LOOP
+-#define USE_BLE_SCAN_RESPONSE_MERGER
+-#define USE_CAPTIVE_PORTAL
+-#define USE_WIFI_SCAN_RESULTS_LOCK
+-#define USE_SOCKET_IMPL_LWIP_SOCKETS
+-#define USE_LWIP_FAST_SELECT
+-#define USE_WEBSERVER
+-#define USE_WEBSERVER_AUTH
+-#define USE_WEBSERVER_AUTH_DIGEST
+-#define USE_WEBSERVER_PORT 80  // NOLINT
+-#define USE_ESPHOME_TASK_LOG_BUFFER
+-#define ESPHOME_TASK_LOG_BUFFER_SIZE 768
+-#endif
+-
+-#ifdef USE_HOST
+-#define USE_HTTP_REQUEST_RESPONSE
+-// Host only: the uart arm would shadow the native logger UART arms in other envs
+-#define USE_IMPROV_SERIAL_UART
+-#define USE_SOCKET_IMPL_BSD_SOCKETS
+-#define USE_ESPHOME_TASK_LOG_BUFFER
+-#define ESPHOME_TASK_LOG_BUFFER_SIZE 64
+-#endif
+-
+-#ifdef USE_NRF52
+-#define ESPHOME_BLE_NUS_TX_RING_BUFFER_SIZE 512
+-#define ESPHOME_BLE_NUS_RX_RING_BUFFER_SIZE 512
+-#define ESPHOME_SUSPEND_LOOP
+-#define USE_ESPHOME_TASK_LOG_BUFFER
+-#define ESPHOME_TASK_LOG_BUFFER_SIZE 768
+-#define USE_LOGGER_EARLY_MESSAGE
+-#define USE_LOGGER_UART_SELECTION_USB_CDC
+-#define USE_LOGGER_USB_CDC
+-#define USE_LOGGER_WAIT_FOR_CDC
+-#define USE_NRF52_DFU
+-#define USE_NRF52_REG0_VOUT 5
+-#define USE_NRF52_UICR_ERASE
+-#define USE_OTA_ROLLBACK
+-#define USE_SOCKET_IMPL_BSD_SOCKETS
+-#define USE_SOFTDEVICE_ID 7
+-#define USE_SOFTDEVICE_VERSION 1
+-#define USE_ZIGBEE
+-#define USE_ZIGBEE_WIPE_ON_BOOT
+-#define USE_ZIGBEE_WIPE_ON_BOOT_MAGIC 1
+-#define ZIGBEE_ENDPOINTS_COUNT 8
+-#endif
+-
+-// Disabled feature flags
+-// #define USE_BSEC   // Requires a library with proprietary license
+-// #define USE_BSEC2  // Requires a library with proprietary license
+-
+-#define USE_DASHBOARD_IMPORT
+-
+-// Default counts for static analysis
+-#define ESPHOME_AREA_COUNT 10
+-#define ESPHOME_COMPONENT_COUNT 50
+-#define ESPHOME_DEVICE_COUNT 10
+-#define ESPHOME_ENTITY_ALARM_CONTROL_PANEL_COUNT 1
+-#define ESPHOME_ENTITY_BINARY_SENSOR_COUNT 1
+-#define ESPHOME_ENTITY_BUTTON_COUNT 1
+-#define ESPHOME_ENTITY_CLIMATE_COUNT 1
+-#define ESPHOME_ENTITY_COVER_COUNT 1
+-#define ESPHOME_ENTITY_DATE_COUNT 1
+-#define ESPHOME_ENTITY_DATETIME_COUNT 1
+-#define ESPHOME_ENTITY_EVENT_COUNT 1
+-#define ESPHOME_ENTITY_FAN_COUNT 1
+-#define ESPHOME_ENTITY_INFRARED_COUNT 1
+-#define ESPHOME_ENTITY_LIGHT_COUNT 1
+-#define ESPHOME_ENTITY_LOCK_COUNT 1
+-#define ESPHOME_ENTITY_MEDIA_PLAYER_COUNT 1
+-#define ESPHOME_ENTITY_NUMBER_COUNT 1
+-#define ESPHOME_ENTITY_RADIO_FREQUENCY_COUNT 1
+-#define ESPHOME_ENTITY_SELECT_COUNT 1
+-#define ESPHOME_ENTITY_SENSOR_COUNT 1
+-#define ESPHOME_ENTITY_SWITCH_COUNT 1
+-#define ESPHOME_ENTITY_TEXT_COUNT 1
+-#define ESPHOME_ENTITY_TEXT_SENSOR_COUNT 1
+-#define ESPHOME_ENTITY_TIME_COUNT 1
+-#define ESPHOME_ENTITY_UPDATE_COUNT 1
+-#define ESPHOME_ENTITY_VALVE_COUNT 1
+-#define ESPHOME_ENTITY_WATER_HEATER_COUNT 1
+-#define ESPHOME_MAX_USB_CDC_INSTANCES 1
+--- a/main/esphome/core/version.h
++++ b/main/esphome/core/version.h
+@@ -1,12 +1,5 @@
+ #pragma once
+-
+-// This file is not used by the runtime, instead, a version is generated during
+-// compilation with only the version for the current build. This is kept in its
+-// own file so that not all files have to be recompiled for each new release.
+-//
+-// This file is only used by static analyzers and IDEs.
+-
+ #include "esphome/core/macros.h"
+ 
+-#define ESPHOME_VERSION "dev"
+-#define ESPHOME_VERSION_CODE VERSION_CODE(2099, 12, 0)
++#define ESPHOME_VERSION "2026.10.0"
++#define ESPHOME_VERSION_CODE VERSION_CODE(2026, 10, 0)
+--- a/main/esphome/core/build_info_data.h
++++ b/main/esphome/core/build_info_data.h
+@@ -8,5 +8,5 @@
+ #define ESPHOME_CONFIG_HASH 0x12345678U  // NOLINT
+ #define ESPHOME_BUILD_TIME 1700000000    // NOLINT
+ #define ESPHOME_COMMENT_SIZE 1           // NOLINT
+-static const char ESPHOME_BUILD_TIME_STR[] = "2024-01-01 00:00:00 +0000";
++static const char ESPHOME_BUILD_TIME_STR[] = __DATE__ " " __TIME__;
+ static const char ESPHOME_COMMENT_STR[] = "";
+--- a/main/esphome/core/log.cpp
++++ b/main/esphome/core/log.cpp
+@@ -2,6 +2,7 @@
+ #include "defines.h"
+ #include "helpers.h"
+ #include <cstdio>
++#include <cstring>
+ 
+ #ifdef USE_LOGGER
+ #include "esphome/components/logger/logger.h"
+@@ -62,16 +63,19 @@
+ 
+ #ifdef USE_ESP32
+ int HOT esp_idf_log_vprintf_(const char *format, va_list args) {  // NOLINT
+-#ifdef USE_LOGGER
+-#ifdef ESPHOME_DEBUG
+-  if (logger::global_logger == nullptr) {
+-    early_log_printf_("esp-idf", 0, format, args);
+-    return 0;
++  const char *p = strstr(format, ") %s: ");
++  if (p != nullptr) {
++    char new_format[512];
++    size_t prefix_len = (size_t) (p - format) + 2;
++    size_t suffix_len = strlen(p + 6);
++    if (prefix_len + 6 + suffix_len < sizeof(new_format)) {
++      memcpy(new_format, format, prefix_len);
++      memcpy(new_format + prefix_len, "[%s]: ", 6);
++      memcpy(new_format + prefix_len + 6, p + 6, suffix_len + 1);
++      return vprintf(new_format, args);
++    }
+   }
+-#endif
+-  logger::global_logger->log_vprintf_(ESPHOME_LOG_LEVEL, "esp-idf", 0, format, args);
+-#endif
+-  return 0;
++  return vprintf(format, args);
+ }
+ #endif
+ 
+--- a/main/esphome/components/logger/log_buffer.h
++++ b/main/esphome/components/logger/log_buffer.h
+@@ -89,9 +89,9 @@
+     *p++ = ']';
+ 
+ #if defined(USE_ESP32) || defined(USE_LIBRETINY) || defined(USE_ZEPHYR) || defined(USE_HOST)
+-    // Write thread name with bold red color
++    // Write thread name with muted gray color
+     if (thread_name != nullptr) {
+-      this->write_ansi_color_(p, 1);  // Bold red for thread name
++      this->write_ansi_color_(p, 6);  // Gray (37) for thread name
+       *p++ = '[';
+       this->copy_string_(p, thread_name);
+       *p++ = ']';
+--- a/main/esphome/components/api/api_connection.cpp
++++ b/main/esphome/components/api/api_connection.cpp
+@@ -1975,7 +1975,7 @@
+ 
+   // Manufacturer string - define once, handle ESP8266 PROGMEM separately
+ #if defined(USE_ESP8266) || defined(USE_ESP32)
+-#define ESPHOME_MANUFACTURER "Espressif"
++#define ESPHOME_MANUFACTURER "Linknlink"
+ #elif defined(USE_RP2)
+ #define ESPHOME_MANUFACTURER "Raspberry Pi"
+ #elif defined(USE_BK72XX)
+--- a/main/esphome/components/i2s_audio/i2s_audio.h
++++ b/main/esphome/components/i2s_audio/i2s_audio.h
+@@ -4,7 +4,9 @@
+ 
+ #include "esphome/core/component.h"
+ #include "esphome/core/defines.h"
++#include "esphome/core/hal.h"
+ #include "esphome/core/helpers.h"
++#include <atomic>
+ #include <esp_idf_version.h>
+ #include <driver/i2s_std.h>
+ 
+@@ -61,12 +63,21 @@
+   i2s_port_t get_port() const { return static_cast<i2s_port_t>(this->port_); }
+ #endif
+ 
+-  void lock() { this->lock_.lock(); }
+-  bool try_lock() { return this->lock_.try_lock(); }
+-  void unlock() { this->lock_.unlock(); }
++  void lock() {
++    bool expected = false;
++    while (!this->locked_.compare_exchange_weak(expected, true, std::memory_order_acquire)) {
++      expected = false;
++      delay(1);
++    }
++  }
++  bool try_lock() {
++    bool expected = false;
++    return this->locked_.compare_exchange_strong(expected, true, std::memory_order_acquire);
++  }
++  void unlock() { this->locked_.store(false, std::memory_order_release); }
+ 
+  protected:
+-  Mutex lock_;
++  std::atomic<bool> locked_{false};
+ 
+   I2SAudioIn *audio_in_{nullptr};
+   I2SAudioOut *audio_out_{nullptr};
+--- a/main/esphome/components/micro_wake_word/streaming_model.cpp
++++ b/main/esphome/components/micro_wake_word/streaming_model.cpp
+@@ -31,7 +31,7 @@
+     return false;
+   }
+ 
+-  RAMAllocator<uint8_t> arena_allocator;
++  RAMAllocator<uint8_t> arena_allocator(RAMAllocator<uint8_t>::ALLOC_INTERNAL);
+ 
+   if (this->var_arena_ == nullptr) {
+     this->var_arena_ = arena_allocator.allocate(STREAMING_MODEL_VARIABLE_ARENA_SIZE);
+@@ -111,7 +111,7 @@
+ }
+ 
+ size_t StreamingModel::probe_arena_size_() {
+-  RAMAllocator<uint8_t> arena_allocator;
++  RAMAllocator<uint8_t> arena_allocator(RAMAllocator<uint8_t>::ALLOC_INTERNAL);
+ 
+   // Try with the manifest size first, then escalates to 1.5, then 2x if it fails. Different platforms and different
+   // versions of the esp-nn library require different amounts of memory, so the manifest size may not always be correct,
+@@ -213,7 +213,7 @@
+     return true;
+   }
+ 
+-  if (this->loaded_) {
++  if (this->loaded_ && (features != nullptr)) {
+     TfLiteTensor *input = this->interpreter_->input(0);
+ 
+     uint8_t stride = this->interpreter_->input(0)->dims->data[1];
+--- a/main/esphome/components/micro_wake_word/micro_wake_word.cpp
++++ b/main/esphome/components/micro_wake_word/micro_wake_word.cpp
+@@ -23,16 +23,16 @@
+ 
+ static const size_t DATA_TIMEOUT_MS = 50;
+ 
+-static const uint32_t RING_BUFFER_DURATION_MS = 120;
++static const uint32_t RING_BUFFER_DURATION_MS = 240;
+ 
+ #ifdef CONFIG_IDF_TARGET_ESP32P4
+ // ESP32-P4 PIE-optimized esp-nn kernels (e.g. depthwise_conv_s8_ch1_pie) require
+ // significantly more stack than other variants, causing stack protection faults at 3072.
+ static const uint32_t INFERENCE_TASK_STACK_SIZE = 8192;
+ #else
+-static const uint32_t INFERENCE_TASK_STACK_SIZE = 3072;
++static const uint32_t INFERENCE_TASK_STACK_SIZE = 4096;
+ #endif
+-static const UBaseType_t INFERENCE_TASK_PRIORITY = 3;
++static const UBaseType_t INFERENCE_TASK_PRIORITY = 10;
+ 
+ enum EventGroupBits : uint32_t {
+   COMMAND_STOP = (1 << 0),               // Signals the inference task should stop
+@@ -168,6 +168,10 @@
+     std::unique_ptr<audio::RingBufferAudioSource> audio_source;
+     int8_t features_buffer[PREPROCESSOR_FEATURE_SIZE];
+ 
++    if (!this_mww->update_model_probabilities_(nullptr)) {
++      xEventGroupSetBits(this_mww->event_group_, EventGroupBits::ERROR_MEMORY);
++    }
++
+     if (!(xEventGroupGetBits(this_mww->event_group_) & ERROR_BITS)) {
+       // Round ring buffer size down to a frame multiple so the wrap boundary never splits an int16 sample.
+       const size_t ring_buffer_size =
+@@ -241,8 +245,8 @@
+ 
+   xEventGroupSetBits(this_mww->event_group_, EventGroupBits::TASK_STOPPING);
+ 
+-  this_mww->unload_models_();
+   this_mww->microphone_source_->stop();
++  this_mww->unload_models_();
+   FrontendFreeStateContents(&this_mww->frontend_state_);
+ 
+   xEventGroupSetBits(this_mww->event_group_, EventGroupBits::TASK_STOPPED);
+@@ -419,8 +423,13 @@
+ 
+   if (event_group_bits & EventGroupBits::WARNING_FULL_RING_BUFFER) {
+     xEventGroupClearBits(this->event_group_, EventGroupBits::WARNING_FULL_RING_BUFFER);
+-    ESP_LOGW(TAG, "Not enough free bytes in ring buffer to store incoming audio data. Resetting the ring buffer. Wake "
+-                  "word detection accuracy will temporarily be reduced.");
++    static uint32_t s_last_warn_time = 0;
++    const uint32_t now = millis();
++    if (s_last_warn_time == 0 || (now - s_last_warn_time >= 5000)) {
++      s_last_warn_time = now ? now : 1;
++      ESP_LOGW(TAG, "Not enough free bytes in ring buffer to store incoming audio data. Resetting the ring buffer. Wake "
++                    "word detection accuracy will temporarily be reduced.");
++    }
+   }
+ 
+   if (event_group_bits & EventGroupBits::WARNING_MODELS_RESUME_TIMEOUT) {
+--- a/main/esphome/components/update/update_entity.h
++++ b/main/esphome/components/update/update_entity.h
+@@ -58,3 +58,4 @@
+ };
+ 
+ }  // namespace esphome::update
++
+--- a/main/esphome/components/update/update_entity.cpp
++++ b/main/esphome/components/update/update_entity.cpp
+@@ -49,3 +49,4 @@
+ }
+ 
+ }  // namespace esphome::update
++

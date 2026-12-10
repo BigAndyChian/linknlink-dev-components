@@ -1,0 +1,38 @@
+name: Build Check (with emotion-ultra-esphome)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:v6.0.2
+
+    steps:
+      - name: Checkout linknlink-dev-components (under test)
+        uses: actions/checkout@v4
+        with:
+          path: components-under-test
+
+      - name: Checkout host firmware repository (emotion-ultra-esphome)
+        uses: actions/checkout@v4
+        with:
+          repository: linknlinkiot/emotion-ultra-esphome
+          path: app
+
+      - name: Replace submodule directory with PR / commit components
+        run: |
+          rm -rf app/linknlink-dev-components
+          mv components-under-test app/linknlink-dev-components
+
+      - name: Build ESP32-S3 firmware
+        working-directory: app
+        run: |
+          git config --global --add safe.directory '*'
+          . "$IDF_PATH/export.sh"
+          idf.py set-target esp32s3
+          idf.py build

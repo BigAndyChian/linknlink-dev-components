@@ -1,0 +1,6 @@
+description: ESPHome's libsodium port
+repository: git://github.com/esphome-libs/libsodium.git
+repository_info:
+  commit_sha: 95c5e60d991b3f735619da8a307951c0483ef567
+  path: .
+version: 1.10021.12

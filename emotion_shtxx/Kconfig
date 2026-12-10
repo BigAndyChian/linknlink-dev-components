@@ -1,0 +1,16 @@
+menu "eMotion SHTxx sensor"
+
+config EMOTION_SHTXX_SDA_GPIO
+    int "SHTxx SDA GPIO"
+    default 19
+
+config EMOTION_SHTXX_SCL_GPIO
+    int "SHTxx SCL GPIO"
+    default 20
+
+config EMOTION_SHTXX_SAMPLE_INTERVAL_MS
+    int "Sample interval (ms)"
+    default 10000
+    range 1000 600000
+
+endmenu

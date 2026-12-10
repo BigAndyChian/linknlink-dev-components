@@ -1,0 +1,28 @@
+menu "eMotion OPT3004"
+
+    config EMOTION_OPT3004_I2C_PORT
+        int "I2C controller"
+        range 0 1
+        default 0
+
+    config EMOTION_OPT3004_SDA_GPIO
+        int "OPT3004 SDA GPIO"
+        range 0 48
+        default 17
+
+    config EMOTION_OPT3004_SCL_GPIO
+        int "OPT3004 SCL GPIO"
+        range 0 48
+        default 16
+
+    config EMOTION_OPT3004_I2C_FREQ_HZ
+        int "OPT3004 I2C frequency"
+        range 10000 400000
+        default 100000
+
+    config EMOTION_OPT3004_SAMPLE_INTERVAL_MS
+        int "OPT3004 sample interval (ms)"
+        range 100 60000
+        default 1000
+
+endmenu

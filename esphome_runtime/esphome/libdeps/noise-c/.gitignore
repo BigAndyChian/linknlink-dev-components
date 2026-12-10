@@ -1,0 +1,8 @@
+*.o
+*.a
+.*.swp
+.DS_Store
+.vscode/
+!.vscode/tasks.json
+/build/
+/dist/
