@@ -25,9 +25,12 @@ esp_err_t board_input_init(void)
         return ESP_OK;
     }
     uint64_t mask = 0;
-    if (BOARD_PIN_KEY1 >= 0) mask |= (1ULL << BOARD_PIN_KEY1);
-    if (BOARD_PIN_KEY2 >= 0) mask |= (1ULL << BOARD_PIN_KEY2);
-    if (BOARD_PIN_KEY3 >= 0) mask |= (1ULL << BOARD_PIN_KEY3);
+    const gpio_num_t keys[] = {BOARD_PIN_KEY1, BOARD_PIN_KEY2, BOARD_PIN_KEY3};
+    for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i) {
+        if (keys[i] >= 0) {
+            mask |= (1ULL << (uint32_t) keys[i]);
+        }
+    }
 
     if (mask == 0) {
         s_initialized = true;

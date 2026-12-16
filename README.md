@@ -2,7 +2,7 @@
 
 Reusable ESP-IDF v6.0.x (`ESP32-S3`) component collection maintained by LinknLink for open-source ESPHome / Home Assistant devices such as [emotion-ultra-esphome](https://github.com/linknlinkiot/emotion-ultra-esphome).
 
-## Included Components (20)
+## Included Components (21)
 
 | Component | Purpose |
 | :--- | :--- |
@@ -22,6 +22,7 @@ Reusable ESP-IDF v6.0.x (`ESP32-S3`) component collection maintained by LinknLin
 | [ha_mqtt](./ha_mqtt) | Home Assistant MQTT Discovery bridge & `/mqtt` web UI |
 | [ha_mqtt_transport](./ha_mqtt_transport) | ESP-IDF MQTT client transport wrapper (plain TCP / MQTTS) |
 | [ir_app](./ir_app) | ESPHome IR Transmitter/Receiver proxy, dynamic AC protocols, and IR learning |
+| [lua_ir](./lua_ir) | PSRAM-backed Lua 5.4.7 VM and AC IR protocol parser/encoder (`origin.lua` / `decode.lua`) |
 | [psram_ringbuf](./psram_ringbuf) | PSRAM-backed lock-free ring buffer |
 | [sensor_entities](./sensor_entities) | Button gesture, network status, and LED switch entities |
 | [system_diagnostics](./system_diagnostics) | System diagnostics helpers |
