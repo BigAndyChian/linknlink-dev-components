@@ -18,6 +18,7 @@ typedef struct {
     uint64_t elapsed_ms;
     uint32_t target_count;
     uint32_t count;
+    int64_t last_tick_us;
     bool current_on;
 } led_state_t;
 
@@ -29,7 +30,6 @@ static led_state_t s_leds[3] = {
     {.id = LED_GREEN, .pin = BOARD_PIN_LED_GREEN, .last_status = LED_OFF, .status = LED_OFF},
     {.id = LED_BLUE, .pin = BOARD_PIN_LED_BLUE, .last_status = LED_OFF, .status = LED_OFF},
 };
-static int64_t s_last_process_us;
 static bool s_led_enabled = true;
 static portMUX_TYPE s_led_lock = portMUX_INITIALIZER_UNLOCKED;
 
@@ -82,6 +82,7 @@ bool LED_is_enabled(void)
 void LED_init(void)
 {
     taskENTER_CRITICAL(&s_led_lock);
+    const int64_t now_us = esp_timer_get_time();
     for (size_t i = 0; i < sizeof(s_leds) / sizeof(s_leds[0]); ++i) {
         s_leds[i].last_status = LED_OFF;
         s_leds[i].status = LED_OFF;
@@ -90,12 +91,12 @@ void LED_init(void)
         s_leds[i].elapsed_ms = 0;
         s_leds[i].target_count = 0;
         s_leds[i].count = 0;
+        s_leds[i].last_tick_us = now_us;
         s_leds[i].current_on = false;
         gpio_reset_pin(s_leds[i].pin);
         gpio_set_direction(s_leds[i].pin, GPIO_MODE_OUTPUT);
         write_level(&s_leds[i], false);
     }
-    s_last_process_us = esp_timer_get_time();
     taskEXIT_CRITICAL(&s_led_lock);
 }
 
@@ -139,6 +140,7 @@ bool LED_set(LedId_t id, LedStatus_t status, uint32_t blink_on_time_ms,
     led->target_count = blink_counts;
     led->elapsed_ms = 0;
     led->count = 0;
+    led->last_tick_us = esp_timer_get_time();
     write_level(led, blink_counts != UINT32_MAX);
     taskEXIT_CRITICAL(&s_led_lock);
     return true;
@@ -148,21 +150,21 @@ void LED_Process(void)
 {
     taskENTER_CRITICAL(&s_led_lock);
     const int64_t now_us = esp_timer_get_time();
-    uint32_t delta_ms = 0;
-    if (s_last_process_us != 0 && now_us > s_last_process_us) {
-        delta_ms = (uint32_t) ((now_us - s_last_process_us) / 1000);
-    }
-    s_last_process_us = now_us;
-    if (delta_ms == 0) {
-        taskEXIT_CRITICAL(&s_led_lock);
-        return;
-    }
 
     for (size_t i = 0; i < sizeof(s_leds) / sizeof(s_leds[0]); ++i) {
         led_state_t *led = &s_leds[i];
         if (led->status != LED_BLINK) {
             continue;
         }
+        if (led->last_tick_us == 0 || now_us < led->last_tick_us) {
+            led->last_tick_us = now_us;
+            continue;
+        }
+        const uint32_t delta_ms = (uint32_t) ((now_us - led->last_tick_us) / 1000);
+        if (delta_ms == 0) {
+            continue;
+        }
+        led->last_tick_us += (int64_t) delta_ms * 1000;
         const uint64_t period_ms = (uint64_t) led->on_ms + led->off_ms;
         const uint64_t elapsed_ms = (uint64_t) led->elapsed_ms + delta_ms;
         const uint64_t completed_periods = elapsed_ms / period_ms;
