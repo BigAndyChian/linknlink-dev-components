@@ -24,7 +24,7 @@ jobs:
       - name: Checkout host firmware repository (emotion-ultra-esphome)
         uses: actions/checkout@v4
         with:
-          repository: linknlinkiot/emotion-ultra-esphome
+          repository: BigAndyChian/emotion-ultra-esphome
           path: app
 
       - name: Replace submodule directory with PR / commit components

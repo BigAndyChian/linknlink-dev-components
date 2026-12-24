@@ -1,6 +1,6 @@
 # linknlink-dev-components
 
-Reusable ESP-IDF v6.0.x (`ESP32-S3`) component collection maintained by LinknLink for open-source ESPHome / Home Assistant devices such as [emotion-ultra-esphome](https://github.com/linknlinkiot/emotion-ultra-esphome).
+Reusable ESP-IDF v6.0.x (`ESP32-S3`) component collection maintained by LinknLink for open-source ESPHome / Home Assistant devices such as [emotion-ultra-esphome](https://github.com/BigAndyChian/emotion-ultra-esphome).
 
 ## Included Components (21)
 
@@ -32,10 +32,10 @@ Reusable ESP-IDF v6.0.x (`ESP32-S3`) component collection maintained by LinknLin
 
 This repository is a pure component library (`EXTRA_COMPONENT_DIRS`) without a standalone `main/` application entry point. Board-specific pin definitions (`board_pins`) and product entity bindings (e.g., `emotion_sensors`) live in the host firmware repository.
 
-To build and test changes locally using [emotion-ultra-esphome](https://github.com/linknlinkiot/emotion-ultra-esphome):
+To build and test changes locally using [emotion-ultra-esphome](https://github.com/BigAndyChian/emotion-ultra-esphome):
 
 ```bash
-git clone --recurse-submodules https://github.com/linknlinkiot/emotion-ultra-esphome.git
+git clone --recurse-submodules https://github.com/BigAndyChian/emotion-ultra-esphome.git
 cd emotion-ultra-esphome
 source ~/esp/esp-idf/export.sh   # ESP-IDF v6.0.2
 idf.py set-target esp32s3
@@ -44,7 +44,7 @@ idf.py build
 
 To use a local checkout of `linknlink-dev-components`, edit/commit inside `emotion-ultra-esphome/linknlink-dev-components/` or point `EXTRA_COMPONENT_DIRS` to your local clone.
 
-Pull requests and pushes to `main` are automatically build-verified against `linknlinkiot/emotion-ultra-esphome` via [.github/workflows/build.yml](./.github/workflows/build.yml).
+Pull requests and pushes to `main` are automatically build-verified against `BigAndyChian/emotion-ultra-esphome` via [.github/workflows/build.yml](./.github/workflows/build.yml).
 
 ## License
 
